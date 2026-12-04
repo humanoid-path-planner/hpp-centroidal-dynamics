@@ -69,21 +69,31 @@ class TestCentroidalDynamics(unittest.TestCase):
         # "checkRobustEquilibrium should not fail")
         self.assertTrue(stable, "lat test should be in equilibrirum")
 
-        def compute_w(
-            c, ddc, dL=array([0.0, 0.0, 0.0]), m=54.0, g_vec=array([0.0, 0.0, -9.81])
-        ):
+        def compute_w(c, ddc, dL=None, m=54.0, g_vec=None):
+            if dL is None:
+                dL = array([0.0, 0.0, 0.0])
+            if g_vec is None:
+                g_vec = array([0.0, 0.0, -9.81])
             w1 = m * (ddc - g_vec)
             return array(w1.tolist() + (cross(c, w1) + dL).tolist())
 
         def is_stable(
             H,
-            c=array([0.0, 0.0, 1.0]),
-            ddc=array([0.0, 0.0, 0.0]),
-            dL=array([0.0, 0.0, 0.0]),
+            c=None,
+            ddc=None,
+            dL=None,
             m=54.0,
-            g_vec=array([0.0, 0.0, -9.81]),
+            g_vec=None,
             robustness=0.0,
         ):
+            if c is None:
+                c = array([0.0, 0.0, 1.0])
+            if ddc is None:
+                ddc = array([0.0, 0.0, 0.0])
+            if dL is None:
+                dL = array([0.0, 0.0, 0.0])
+            if g_vec is None:
+                g_vec = array([0.0, 0.0, -9.81])
             w = compute_w(c, ddc, dL, m, g_vec)
             return (H.dot(-w) <= -robustness).all()
 
